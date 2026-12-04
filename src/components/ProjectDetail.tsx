@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useEffect, useRef, useState } from "react";
 
 interface ProjectDetailProps {
   project: {
@@ -20,6 +21,40 @@ const isVideo = (path: string) => /\.(mp4|webm|ogg|mov)$/i.test(path);
 const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
   const { t } = useLanguage();
   const hasGallery = (project.images?.length ?? 0) > 0 || (project.videos?.length ?? 0) > 0;
+  const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set());
+  const [loadedVideos, setLoadedVideos] = useState<Set<number>>(new Set());
+  const observerRef = useRef<IntersectionObserver | null>(null);
+
+  // Intersection Observer for lazy loading
+  useEffect(() => {
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const index = parseInt(entry.target.dataset.index || "0", 10);
+            const isVideoEl = entry.target.dataset.type === "video";
+            if (isVideoEl) {
+              setLoadedVideos(prev => new Set(prev).add(index));
+            } else {
+              setLoadedImages(prev => new Set(prev).add(index));
+            }
+            observerRef.current?.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "100px", threshold: 0.1 }
+    );
+
+    return () => observerRef.current?.disconnect();
+  }, []);
+
+  const registerElement = (element: HTMLElement | null, index: number, type: "image" | "video") => {
+    if (element && observerRef.current) {
+      element.dataset.index = index.toString();
+      element.dataset.type = type;
+      observerRef.current.observe(element);
+    }
+  };
 
   return (
     <motion.div
@@ -52,10 +87,13 @@ const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
             {/* Main thumbnail — skip if it's a video */}
             {!isVideo(project.image) && (
               <img
+                ref={(el) => registerElement(el, 0, "image")}
                 src={project.image}
                 alt={project.title}
                 className="w-full rounded-xl"
-                loading="lazy"
+                loading="eager"
+                fetchPriority="high"
+                style={{ opacity: loadedImages.has(0) ? 1 : 0, transition: "opacity 0.3s ease" }}
               />
             )}
 
@@ -63,14 +101,17 @@ const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
             {project.videos
               ?.filter((v) => v.trim() !== "")
               .map((vid, i) => (
-                <video
-                  key={i}
-                  src={vid}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  className="w-full rounded-xl"
-                />
+                <div key={i} ref={(el) => registerElement(el, i, "video")}>
+                  <video
+                    src={vid}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="w-full rounded-xl"
+                    poster={project.images?.[0] || project.image}
+                    style={{ opacity: loadedVideos.has(i) ? 1 : 0, transition: "opacity 0.3s ease" }}
+                  />
+                </div>
               ))}
 
             {/* Additional images */}
@@ -79,10 +120,12 @@ const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
               .map((img, i) => (
                 <img
                   key={i}
+                  ref={(el) => registerElement(el, i + 1, "image")}
                   src={img}
                   alt={`${project.title} ${i + 1}`}
                   className="w-full rounded-xl"
                   loading="lazy"
+                  style={{ opacity: loadedImages.has(i + 1) ? 1 : 0, transition: "opacity 0.3s ease" }}
                 />
               ))}
           </div>
@@ -95,13 +138,15 @@ const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
                 playsInline
                 preload="metadata"
                 className="w-full h-auto max-h-[80vh] rounded-xl"
+                poster={project.image}
               />
             ) : (
               <img
                 src={project.image}
                 alt={project.title}
                 className="w-full h-auto max-h-[80vh] rounded-xl"
-                loading="lazy"
+                loading="eager"
+                fetchPriority="high"
               />
             )}
           </>

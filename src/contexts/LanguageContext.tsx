@@ -26,6 +26,36 @@ const translations: Translations = {
   socialMedia: { en: "Social Media", pt: "Redes Sociais", es: "Redes Sociales" },
   close: { en: "Close", pt: "Fechar", es: "Cerrar" },
   back: { en: "Back", pt: "Voltar", es: "Volver" },
+  // Category page descriptions
+  brandIdentityDesc: { 
+    en: "Crafting distinctive visual identities that tell your brand's unique story through strategic design.", 
+    pt: "Criando identidades visuais distintas que contam a história única da sua marca através do design estratégico.", 
+    es: "Creando identidades visuales distintivas que cuentan la historia única de tu marca a través del diseño estratégico." 
+  },
+  graphicDesignDesc: { 
+    en: "Transforming ideas into compelling visual communications across print and digital media.", 
+    pt: "Transformando ideias em comunicações visuais atraentes em mídia impressa e digital.", 
+    es: "Transformando ideas en comunicaciones visuales atractivas en medios impresos y digitales." 
+  },
+  videoEditingDesc: { 
+    en: "Bringing stories to life through cinematic editing, motion graphics, and post-production excellence.", 
+    pt: "Dando vida a histórias através de edição cinematográfica, motion graphics e excelência em pós-produção.", 
+    es: "Dando vida a historias a través de edición cinematográfica, motion graphics y excelencia en postproducción." 
+  },
+  socialMediaDesignDesc: { 
+    en: "Creating thumb-stopping social content that builds engagement and grows communities.", 
+    pt: "Criando conteúdo social que para o scroll, gera engajamento e cresce comunidades.", 
+    es: "Creando contenido social que detiene el scroll, genera engagement y hace crecer comunidades." 
+  },
+  brandStrategyDesc: { 
+    en: "Defining brand foundations that drive business growth and create lasting market impact.", 
+    pt: "Definindo fundações de marca que impulsionam o crescimento do negócio e criam impacto duradouro no mercado.", 
+    es: "Definiendo fundamentos de marca que impulsan el crecimiento del negocio y crean impacto duradero en el mercado." 
+  },
+  // UI text
+  projects: { en: "Projects", pt: "Projetos", es: "Proyectos" },
+  noProjectsInCategory: { en: "No projects in this category yet", pt: "Nenhum projeto nesta categoria ainda", es: "Aún no hay proyectos en esta categoría" },
+  backToHome: { en: "Back to Home", pt: "Voltar ao Início", es: "Volver al Inicio" },
 };
 
 interface LanguageContextType {

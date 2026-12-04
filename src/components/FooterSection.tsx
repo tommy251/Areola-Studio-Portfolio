@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const FooterSection = () => {
@@ -29,13 +30,23 @@ const FooterSection = () => {
               {t("services")}
             </h4>
             <ul className="space-y-2">
-              {["brandIdentity", "graphicDesignService", "videoEditing", "socialMediaDesign", "brandStrategy"].map(
-                (key) => (
-                  <li key={key} className="text-sm text-foreground/80 hover:text-primary transition-colors cursor-pointer">
-                    {t(key)}
-                  </li>
-                )
-              )}
+              {[
+                { key: "brandIdentity", path: "/services/brand-identity" },
+                { key: "graphicDesignService", path: "/services/graphic-design" },
+                { key: "videoEditing", path: "/services/video-editing" },
+                { key: "socialMediaDesign", path: "/services/social-media-design" },
+                { key: "brandStrategy", path: "/services/brand-strategy" },
+              ].map((item) => (
+                <li key={item.key}>
+                  <Link
+                    to={item.path}
+                    className="text-sm text-foreground/80 hover:text-primary transition-colors cursor-pointer"
+                    data-cursor-hover
+                  >
+                    {t(item.key)}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -45,7 +56,7 @@ const FooterSection = () => {
             </h4>
             <ul className="space-y-2">
               {[
-                { label: "Instagram", href: "#" },
+                { label: "Instagram", href: "https://www.instagram.com/petitx_by_areola?bqrl=ZjNsZmgzeXo1dzI1" },
                 { label: "Twitter / X", href: "#" },
                 { label: "Behance", href: "#" },
                 { label: "Email", href: "mailto:jidjydo96@gmail.com" },
@@ -53,6 +64,8 @@ const FooterSection = () => {
                 <li key={link.label}>
                   <a
                     href={link.href}
+                    target={link.href.startsWith("http") ? "_blank" : undefined}
+                    rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
                     className="text-sm text-foreground/80 hover:text-primary transition-colors"
                     data-cursor-hover
                   >
