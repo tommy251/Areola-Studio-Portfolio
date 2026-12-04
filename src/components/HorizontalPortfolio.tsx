@@ -68,7 +68,7 @@ const VIDEO_THUMBS = [
 ];
 
 // VIDEO EDITING is first
-const projects: PortfolioProject[] = [
+export const projects: PortfolioProject[] = [
   {
     id: "video-editing",
     title: "VIDEO EDITING",
