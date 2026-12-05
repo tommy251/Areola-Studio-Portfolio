@@ -459,7 +459,7 @@ const ProjectCard = ({ project, onClick }: CardProps) => {
               opacity: i === idx ? 1 : 0,
               transition: "opacity 0.8s ease",
             }}
-            loading="lazy"
+            loading={i === 0 ? "eager" : "lazy"} width={400} height={300}
           />
         ))}
 
@@ -584,3 +584,4 @@ const HorizontalPortfolio = () => {
 };
 
 export default HorizontalPortfolio;
+

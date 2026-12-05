@@ -124,7 +124,7 @@ const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
                   src={img}
                   alt={`${project.title} ${i + 1}`}
                   className="w-full rounded-xl"
-                  loading="lazy"
+                  width={800} height={600} loading="lazy"
                   style={{ opacity: loadedImages.has(i + 1) ? 1 : 0, transition: "opacity 0.3s ease" }}
                 />
               ))}
