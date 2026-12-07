@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     mode === "development" && componentTagger(),
-    ViteImageOptimizer({
+    mode === "production" && ViteImageOptimizer({
       test: /\.(jpe?g|png|gif|webp|avif|tiff?|svg)$/i,
       includePublic: true,
       logStats: true,
