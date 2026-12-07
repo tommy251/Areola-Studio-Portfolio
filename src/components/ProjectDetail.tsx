@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
 
@@ -24,6 +25,41 @@ const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
   // Avoid showing the cover image twice if it's already included in project.images
   const showCoverSeparately =
     !isVideo(project.image) && !cleanImages.includes(project.image);
+
+  // Lazy loading for gallery images
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const img = entry.target as HTMLImageElement;
+            const src = img.dataset.src;
+            if (src) {
+              img.src = src;
+              setLoadedImages((prev) => new Set(prev).add(src));
+              observerRef.current?.unobserve(img);
+            }
+          }
+        });
+      },
+      { rootMargin: "100px" }
+    );
+    return () => observerRef.current?.disconnect();
+  }, []);
+
+  // Preload first video poster
+  useEffect(() => {
+    if (cleanVideos.length > 0 && cleanImages.length > 0) {
+      const link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "image";
+      link.href = cleanImages[0];
+      document.head.appendChild(link);
+    }
+  }, [cleanImages, cleanVideos]);
 
   return (
     <motion.div
@@ -61,6 +97,8 @@ const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
                 className="w-full rounded-xl"
                 loading="eager"
                 fetchPriority="high"
+                width={1200}
+                height={900}
               />
             )}
 
@@ -74,6 +112,8 @@ const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
                 preload="metadata"
                 className="w-full rounded-xl"
                 poster={cleanImages[0] || project.image}
+                width={1200}
+                height={900}
               />
             ))}
 
@@ -81,10 +121,18 @@ const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
             {cleanImages.map((img, i) => (
               <img
                 key={img}
-                src={img}
+                src={i < 2 ? img : undefined}
+                data-src={i < 2 ? undefined : img}
                 alt={`${project.title} ${i + 1}`}
                 className="w-full rounded-xl"
                 loading={i < 2 ? "eager" : "lazy"}
+                width={1200}
+                height={900}
+                ref={(el) => {
+                  if (el && i >= 2 && observerRef.current) {
+                    observerRef.current.observe(el);
+                  }
+                }}
               />
             ))}
           </div>
@@ -96,6 +144,8 @@ const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
             preload="metadata"
             className="w-full h-auto max-h-[80vh] rounded-xl"
             poster={project.image}
+            width={1200}
+            height={900}
           />
         ) : (
           <img
@@ -104,6 +154,8 @@ const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
             className="w-full h-auto max-h-[80vh] rounded-xl"
             loading="eager"
             fetchPriority="high"
+            width={1200}
+            height={900}
           />
         )}
       </div>

@@ -19,6 +19,12 @@ const HERO_MEDIA: { type: "image" | "video"; src: string }[] = [
   { type: "image", src: "/images/Riah%20Rare/Artboard%203.jpg" },
 ];
 
+// Critical images to preload (first 3 hero images)
+const CRITICAL_HERO_IMAGES = HERO_MEDIA
+  .filter((m) => m.type === "image")
+  .slice(0, 3)
+  .map((m) => m.src);
+
 // Tile alternates shape for Locatelli-style visual rhythm
 const SIZES = [
   { w: 260, h: 190 },
@@ -31,20 +37,31 @@ const HeroSection = () => {
   const { t } = useLanguage();
 
   const sectionRef = useRef<HTMLElement>(null);
-  const tileRef    = useRef<HTMLDivElement>(null);
-  const videoRef   = useRef<HTMLVideoElement>(null);
+  const tileRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   // Positions in refs — never setState for movement = zero re-render lag
-  const cursorPos  = useRef({ x: -999, y: -999 });
-  const tilePos    = useRef({ x: -999, y: -999 });
-  const rafId      = useRef(0);
-  const idleTimer  = useRef<ReturnType<typeof setTimeout>>();
+  const cursorPos = useRef({ x: -999, y: -999 });
+  const tilePos = useRef({ x: -999, y: -999 });
+  const rafId = useRef(0);
+  const idleTimer = useRef<ReturnType<typeof setTimeout>>();
   const cycleTimer = useRef<ReturnType<typeof setInterval>>();
 
-  const [mediaIndex,  setMediaIndex]  = useState(0);
+  const [mediaIndex, setMediaIndex] = useState(0);
   const [tileVisible, setTileVisible] = useState(false);
-  const [insideHero,  setInsideHero]  = useState(false);
-  const [sizeIdx,     setSizeIdx]     = useState(0);
+  const [insideHero, setInsideHero] = useState(false);
+  const [sizeIdx, setSizeIdx] = useState(0);
+
+  // Preload critical hero images
+  useEffect(() => {
+    CRITICAL_HERO_IMAGES.forEach((src) => {
+      const link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "image";
+      link.href = src;
+      document.head.appendChild(link);
+    });
+  }, []);
 
   // Pure RAF lerp — tile tracks cursor independently of React render cycle
   const animate = useCallback(() => {
@@ -69,8 +86,8 @@ const HeroSection = () => {
       return;
     }
     cycleTimer.current = setInterval(() => {
-      setMediaIndex(prev => (prev + 1) % HERO_MEDIA.length);
-      setSizeIdx(prev    => (prev + 1) % SIZES.length);
+      setMediaIndex((prev) => (prev + 1) % HERO_MEDIA.length);
+      setSizeIdx((prev) => (prev + 1) % SIZES.length);
     }, 1400);
     return () => clearInterval(cycleTimer.current);
   }, [insideHero]);
@@ -91,7 +108,7 @@ const HeroSection = () => {
     idleTimer.current = setTimeout(() => setTileVisible(false), 900);
   };
 
-  const current  = HERO_MEDIA[mediaIndex];
+  const current = HERO_MEDIA[mediaIndex];
   const tileSize = SIZES[sizeIdx];
 
   return (
@@ -99,7 +116,10 @@ const HeroSection = () => {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setInsideHero(true)}
-      onMouseLeave={() => { setInsideHero(false); setTileVisible(false); }}
+      onMouseLeave={() => {
+        setInsideHero(false);
+        setTileVisible(false);
+      }}
       className="relative flex h-screen flex-col items-center justify-center overflow-hidden cursor-none"
     >
       <div className="absolute inset-0 bg-gradient-to-b from-background via-background to-secondary/20" />
@@ -133,6 +153,10 @@ const HeroSection = () => {
             src={current.src}
             alt=""
             style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+            loading="eager"
+            fetchPriority="high"
+            width={tileSize.w}
+            height={tileSize.h}
           />
         ) : (
           <video
@@ -143,15 +167,22 @@ const HeroSection = () => {
             loop
             playsInline
             style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+            preload="metadata"
           />
         )}
 
         {/* Clip counter */}
-        <div style={{
-          position: "absolute", bottom: 8, right: 10,
-          color: "rgba(255,255,255,0.55)",
-          fontSize: 10, letterSpacing: "0.12em", fontFamily: "monospace",
-        }}>
+        <div
+          style={{
+            position: "absolute",
+            bottom: 8,
+            right: 10,
+            color: "rgba(255,255,255,0.55)",
+            fontSize: 10,
+            letterSpacing: "0.12em",
+            fontFamily: "monospace",
+          }}
+        >
           {String(mediaIndex + 1).padStart(2, "0")}
           {" / "}
           {String(HERO_MEDIA.length).padStart(2, "0")}
