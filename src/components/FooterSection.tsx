@@ -19,7 +19,7 @@ const FooterSection = () => {
               Areola/Studio
             </motion.h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              {t("graphicDesigner")} • {t("brandStrategist")} • {t("videoEditor")}
+              {t("graphicDesigner")} &bull; {t("brandStrategist")} &bull; {t("videoEditor")}
               <br />
               {t("basedIn")}
             </p>
@@ -34,8 +34,6 @@ const FooterSection = () => {
                 { key: "brandIdentity", path: "/services/brand-identity" },
                 { key: "graphicDesignService", path: "/services/graphic-design" },
                 { key: "videoEditing", path: "/services/video-editing" },
-                { key: "socialMediaDesign", path: "/services/social-media-design" },
-                { key: "brandStrategy", path: "/services/brand-strategy" },
               ].map((item) => (
                 <li key={item.key}>
                   <Link
@@ -79,7 +77,7 @@ const FooterSection = () => {
 
         <div className="mt-16 flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-border">
           <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-            © 2025 Areola/Studio. {t("allRightsReserved")}.
+            &copy; 2025 Areola/Studio. {t("allRightsReserved")}.
           </span>
           <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
             Areola/Studio
