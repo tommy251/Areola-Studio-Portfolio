@@ -18,12 +18,9 @@ const translations: Translations = {
   brandIdentity: { en: "Brand Identity", pt: "Identidade de Marca", es: "Identidad de Marca" },
   graphicDesignService: { en: "Graphic Design", pt: "Design Gráfico", es: "Diseño Gráfico" },
   videoEditing: { en: "Video Editing", pt: "Edição de Vídeo", es: "Edición de Video" },
-  socialMediaDesign: { en: "Social Media Design", pt: "Design para Redes Sociais", es: "Diseño para Redes Sociales" },
-  brandStrategy: { en: "Brand Strategy", pt: "Estratégia de Marca", es: "Estrategia de Marca" },
   allRightsReserved: { en: "All rights reserved", pt: "Todos os direitos reservados", es: "Todos los derechos reservados" },
   basedIn: { en: "Based in Lagos, Nigeria", pt: "Baseado em Lagos, Nigéria", es: "Basado en Lagos, Nigeria" },
   branding: { en: "Branding", pt: "Branding", es: "Branding" },
-  socialMedia: { en: "Social Media", pt: "Redes Sociais", es: "Redes Sociales" },
   close: { en: "Close", pt: "Fechar", es: "Cerrar" },
   back: { en: "Back", pt: "Voltar", es: "Volver" },
   // Category page descriptions
@@ -41,16 +38,6 @@ const translations: Translations = {
     en: "Bringing stories to life through cinematic editing, motion graphics, and post-production excellence.", 
     pt: "Dando vida a histórias através de edição cinematográfica, motion graphics e excelência em pós-produção.", 
     es: "Dando vida a historias a través de edición cinematográfica, motion graphics y excelencia en postproducción." 
-  },
-  socialMediaDesignDesc: { 
-    en: "Creating thumb-stopping social content that builds engagement and grows communities.", 
-    pt: "Criando conteúdo social que para o scroll, gera engajamento e cresce comunidades.", 
-    es: "Creando contenido social que detiene el scroll, genera engagement y hace crecer comunidades." 
-  },
-  brandStrategyDesc: { 
-    en: "Defining brand foundations that drive business growth and create lasting market impact.", 
-    pt: "Definindo fundações de marca que impulsionam o crescimento do negócio e criam impacto duradouro no mercado.", 
-    es: "Definiendo fundamentos de marca que impulsan el crecimiento del negocio y crean impacto duradero en el mercado." 
   },
   // UI text
   projects: { en: "Projects", pt: "Projetos", es: "Proyectos" },
