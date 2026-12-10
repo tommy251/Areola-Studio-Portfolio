@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { useEffect, useRef, useState } from "react";
 
 interface ProjectDetailProps {
   project: {
@@ -18,48 +19,42 @@ interface ProjectDetailProps {
 const isVideo = (path: string) => /\.(mp4|webm|ogg|mov)$/i.test(path);
 
 const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
-  const cleanImages = (project.images ?? []).filter((img) => img.trim() !== "");
-  const cleanVideos = (project.videos ?? []).filter((vid) => vid.trim() !== "");
-  const hasGallery = cleanImages.length > 0 || cleanVideos.length > 0;
-
-  // Avoid showing the cover image twice if it's already included in project.images
-  const showCoverSeparately =
-    !isVideo(project.image) && !cleanImages.includes(project.image);
-
-  // Lazy loading for gallery images
+  const { t } = useLanguage();
+  const hasGallery = (project.images?.length ?? 0) > 0 || (project.videos?.length ?? 0) > 0;
+  const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set());
+  const [loadedVideos, setLoadedVideos] = useState<Set<number>>(new Set());
   const observerRef = useRef<IntersectionObserver | null>(null);
-  const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set());
 
+  // Intersection Observer for lazy loading
   useEffect(() => {
     observerRef.current = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            const img = entry.target as HTMLImageElement;
-            const src = img.dataset.src;
-            if (src) {
-              img.src = src;
-              setLoadedImages((prev) => new Set(prev).add(src));
-              observerRef.current?.unobserve(img);
+            const index = parseInt(entry.target.dataset.index || "0", 10);
+            const isVideoEl = entry.target.dataset.type === "video";
+            if (isVideoEl) {
+              setLoadedVideos(prev => new Set(prev).add(index));
+            } else {
+              setLoadedImages(prev => new Set(prev).add(index));
             }
+            observerRef.current?.unobserve(entry.target);
           }
         });
       },
-      { rootMargin: "100px" }
+      { rootMargin: "100px", threshold: 0.1 }
     );
+
     return () => observerRef.current?.disconnect();
   }, []);
 
-  // Preload first video poster
-  useEffect(() => {
-    if (cleanVideos.length > 0 && cleanImages.length > 0) {
-      const link = document.createElement("link");
-      link.rel = "preload";
-      link.as = "image";
-      link.href = cleanImages[0];
-      document.head.appendChild(link);
+  const registerElement = (element: HTMLElement | null, index: number, type: "image" | "video") => {
+    if (element && observerRef.current) {
+      element.dataset.index = index.toString();
+      element.dataset.type = type;
+      observerRef.current.observe(element);
     }
-  }, [cleanImages, cleanVideos]);
+  };
 
   return (
     <motion.div
@@ -89,74 +84,72 @@ const ProjectDetail = ({ project, onClose }: ProjectDetailProps) => {
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         {hasGallery ? (
           <div className="space-y-4 md:space-y-8">
-            {/* Main thumbnail — only if not already in project.images */}
-            {showCoverSeparately && (
+            {/* Main thumbnail — skip if it's a video */}
+            {!isVideo(project.image) && (
               <img
+                ref={(el) => registerElement(el, 0, "image")}
                 src={project.image}
                 alt={project.title}
                 className="w-full rounded-xl"
                 loading="eager"
                 fetchPriority="high"
-                width={1200}
-                height={900}
+                style={{ opacity: loadedImages.has(0) ? 1 : 0, transition: "opacity 0.3s ease" }}
               />
             )}
 
             {/* Videos */}
-            {cleanVideos.map((vid, i) => (
+            {project.videos
+              ?.filter((v) => v.trim() !== "")
+              .map((vid, i) => (
+                <div key={i} ref={(el) => registerElement(el, i, "video")}>
+                  <video
+                    src={vid}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="w-full rounded-xl"
+                    poster={project.images?.[0] || project.image}
+                    style={{ opacity: loadedVideos.has(i) ? 1 : 0, transition: "opacity 0.3s ease" }}
+                  />
+                </div>
+              ))}
+
+            {/* Additional images */}
+            {project.images
+              ?.filter((img) => img.trim() !== "")
+              .map((img, i) => (
+                <img
+                  key={i}
+                  ref={(el) => registerElement(el, i + 1, "image")}
+                  src={img}
+                  alt={`${project.title} ${i + 1}`}
+                  className="w-full rounded-xl"
+                  width={800} height={600} loading="lazy"
+                  style={{ opacity: loadedImages.has(i + 1) ? 1 : 0, transition: "opacity 0.3s ease" }}
+                />
+              ))}
+          </div>
+        ) : (
+          <>
+            {project.videos?.[0] ? (
               <video
-                key={vid}
-                src={vid}
+                src={project.videos[0]}
                 controls
                 playsInline
                 preload="metadata"
-                className="w-full rounded-xl"
-                poster={cleanImages[0] || project.image}
-                width={1200}
-                height={900}
+                className="w-full h-auto max-h-[80vh] rounded-xl"
+                poster={project.image}
               />
-            ))}
-
-            {/* Gallery images */}
-            {cleanImages.map((img, i) => (
+            ) : (
               <img
-                key={img}
-                src={i < 2 ? img : undefined}
-                data-src={i < 2 ? undefined : img}
-                alt={`${project.title} ${i + 1}`}
-                className="w-full rounded-xl"
-                loading={i < 2 ? "eager" : "lazy"}
-                width={1200}
-                height={900}
-                ref={(el) => {
-                  if (el && i >= 2 && observerRef.current) {
-                    observerRef.current.observe(el);
-                  }
-                }}
+                src={project.image}
+                alt={project.title}
+                className="w-full h-auto max-h-[80vh] rounded-xl"
+                loading="eager"
+                fetchPriority="high"
               />
-            ))}
-          </div>
-        ) : project.videos?.[0] ? (
-          <video
-            src={project.videos[0]}
-            controls
-            playsInline
-            preload="metadata"
-            className="w-full h-auto max-h-[80vh] rounded-xl"
-            poster={project.image}
-            width={1200}
-            height={900}
-          />
-        ) : (
-          <img
-            src={project.image}
-            alt={project.title}
-            className="w-full h-auto max-h-[80vh] rounded-xl"
-            loading="eager"
-            fetchPriority="high"
-            width={1200}
-            height={900}
-          />
+            )}
+          </>
         )}
       </div>
     </motion.div>
