@@ -11,13 +11,11 @@ import NotFound from "./pages/NotFound";
 import BrandIdentity from "./pages/BrandIdentity";
 import GraphicDesign from "./pages/GraphicDesign";
 import VideoEditing from "./pages/VideoEditing";
-import SocialMediaDesign from "./pages/SocialMediaDesign";
-import BrandStrategy from "./pages/BrandStrategy";
 
 const queryClient = new QueryClient();
 
 const ProjectRoutePage = () => {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const project = projects.find((p) => p.id === id);
 
@@ -40,8 +38,6 @@ const App = () => (
             <Route path="/services/brand-identity" element={<BrandIdentity />} />
             <Route path="/services/graphic-design" element={<GraphicDesign />} />
             <Route path="/services/video-editing" element={<VideoEditing />} />
-            <Route path="/services/social-media-design" element={<SocialMediaDesign />} />
-            <Route path="/services/brand-strategy" element={<BrandStrategy />} />
             <Route path="/project/:id" element={<ProjectRoutePage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
